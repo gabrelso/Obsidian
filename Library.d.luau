@@ -21,6 +21,9 @@ export type Icon = {
     Url: string,
     ImageRectOffset: Vector2,
     ImageRectSize: Vector2,
+    FontFace: Font?,
+    Text: string?,
+    Custom: boolean?,
 }
 
 export type ContextMenu = {
@@ -103,6 +106,8 @@ export type DraggableImageButton = {
 
 --// Element Creation Info Types
 export type ButtonInfo = {
+    Icon: (string | number)?,
+    IconName: (string | number)?,
     Text: string,
     Func: (FromKeyPicker: boolean?) -> (),
     DoubleClick: boolean?,
@@ -172,6 +177,8 @@ export type DropdownInfo = {
     Multi: boolean?,
     DragSelect: boolean?,
     MaxVisibleDropdownItems: number?,
+    KeepDisabledValuePosition: boolean?,
+    AutoWidth: boolean?,
     SpecialType: "Player" | "Team"?,
     ExcludeLocalPlayer: boolean?,
     EnablePlayerImages: boolean?,
@@ -287,6 +294,8 @@ export type KeyPicker = {
     SetValue: (self: KeyPicker, Data: { string }) -> (),
     SetText: (self: KeyPicker, Text: string) -> (),
     Destroy: (self: KeyPicker) -> (),
+    MenuVisible: boolean,
+    SetMenuVisibility: (self: KeyPicker, Visible: boolean) -> (),
 }
 
 export type ColorPicker = {
@@ -311,7 +320,18 @@ export type ColorPicker = {
     Destroy: (self: ColorPicker) -> (),
 }
 
-export type Addon = KeyPicker | ColorPicker
+export type SettingsInfo = { Width: number? }
+export type Settings = BaseGroupbox & {
+    Width: number?,
+    Menu: ContextMenu,
+    SetWidth: (self: Settings, Width: number?) -> (),
+    Open: (self: Settings) -> (),
+    Close: (self: Settings) -> (),
+    Toggle: (self: Settings) -> (),
+    Update: (self: Settings) -> (),
+    Destroy: (self: Settings) -> (),
+}
+export type Addon = KeyPicker | ColorPicker | Settings
 
 --// Base Element Types
 export type Label = {
@@ -332,6 +352,7 @@ export type Label = {
     AddKeyPicker: (self: Label, Idx: string, Info: KeyPickerInfo) -> Label,
     AddColorPicker: (self: Label, Idx: string, Info: ColorPickerInfo) -> Label,
     Destroy: (self: Label) -> (),
+    AddSettings: (self: Label, Info: SettingsInfo?) -> Settings,
 }
 
 export type Button = {
@@ -358,6 +379,9 @@ export type Button = {
     SetVisible: (self: Button, Visible: boolean) -> (),
     SetText: (self: Button, Text: string) -> (),
     Destroy: (self: Button) -> (),
+    AddSettings: (self: Button, Info: SettingsInfo?) -> Settings,
+    Icon: (string | number)?,
+    SetIcon: (self: Button, Icon: (string | number)?) -> (),
 }
 
 export type SubButton = {
@@ -380,6 +404,9 @@ export type SubButton = {
     SetVisible: (self: SubButton, Visible: boolean) -> (),
     SetText: (self: SubButton, Text: string) -> (),
     Destroy: (self: SubButton) -> (),
+    AddSettings: (self: SubButton, Info: SettingsInfo?) -> Settings,
+    Icon: (string | number)?,
+    SetIcon: (self: SubButton, Icon: (string | number)?) -> (),
 }
 
 export type Toggle = {
@@ -412,6 +439,7 @@ export type Toggle = {
     AddKeyPicker: (self: Toggle, Idx: string, Info: KeyPickerInfo) -> Toggle,
     AddColorPicker: (self: Toggle, Idx: string, Info: ColorPickerInfo) -> Toggle,
     Destroy: (self: Toggle) -> (),
+    AddSettings: (self: Toggle, Info: SettingsInfo?) -> Settings,
 }
 
 export type Input = {
@@ -440,6 +468,7 @@ export type Input = {
     SetVisible: (self: Input, Visible: boolean) -> (),
     SetText: (self: Input, Text: string) -> (),
     Destroy: (self: Input) -> (),
+    AddSettings: (self: Input, Info: SettingsInfo?) -> Settings,
 }
 
 export type Slider = {
@@ -524,6 +553,7 @@ export type Dropdown = {
     SetText: (self: Dropdown, Text: string) -> (),
     SetDragSelect: (self: Dropdown, Value: boolean) -> (),
     Destroy: (self: Dropdown) -> (),
+    AddSettings: (self: Dropdown, Info: SettingsInfo?) -> Settings,
 }
 
 export type Viewport = {
@@ -979,6 +1009,21 @@ export type Library = {
     DependencyBoxes: { [number]: DependencyBox | DependencyGroupbox },
     KeybindFrame: Frame?,
     KeybindContainer: Frame?,
+    KeybindMenu: {
+        VisibilityControl: boolean,
+        Collapsed: boolean,
+        SettingsOpen: boolean,
+        Frame: Frame,
+        Container: Frame,
+        SettingsFrame: Frame?,
+        SettingsContainer: Frame?,
+        RefreshSettings: (self: any) -> (),
+        SetCollapsed: (self: any, Collapsed: boolean) -> (),
+        ToggleCollapsed: (self: any) -> (),
+        SetSettingsOpen: (self: any, Open: boolean) -> (),
+        ToggleSettings: (self: any) -> (),
+        SetVisibilityControl: (self: any, Enabled: boolean) -> (),
+    }?,
     KeybindToggles: { [number]: KeybindToggle },
     Notifications: { [GuiObject]: Notification },
     ToggleKeybind: Enum.KeyCode,
@@ -1000,7 +1045,7 @@ export type Library = {
     Buttons: { [string | number]: Button | SubButton },
     Toggles: { [string | number]: Toggle },
     Options: { [string | number]: Option },
-    NotifySide: "Right" | "Left",
+    NotifySide: "Right" | "Left" | "TopLeft" | "TopRight" | "BottomLeft" | "BottomRight",
     ShowCustomCursor: boolean,
     ForceCheckbox: boolean,
     ShowToggleFrameInKeybinds: boolean,
@@ -1037,7 +1082,9 @@ export type Library = {
     SetDPIScale: (self: Library, DPIScale: number) -> (),
     GiveSignal: (self: Library, Connection: RBXScriptConnection) -> RBXScriptConnection,
     GetIcon: (self: Library, IconName: string) -> Icon?,
-    GetCustomIcon: (self: Library, IconName: string) -> Icon?,
+    GetCustomIcon: (self: Library, IconName: string | number) -> Icon?,
+    CreateIcon: (self: Library, Icon: Icon?, Properties: { [string]: any }?, IsButton: boolean?) -> GuiObject,
+    ApplyIcon: (self: Library, Target: GuiObject, Icon: Icon?) -> GuiObject,
     ApplyLucideIcon: (
         self: Library,
         ImageGui: ImageLabel | ImageButton,
@@ -1136,7 +1183,7 @@ export type Library = {
     Unload: (self: Library) -> (),
     SetIconModule: (self: Library, module: any) -> (),
     SetFont: (self: Library, FontFace: Font | Enum.Font) -> (),
-    SetNotifySide: (self: Library, Side: "Left" | "Right") -> (),
+    SetNotifySide: (self: Library, Side: "Left" | "Right" | "TopLeft" | "TopRight" | "BottomLeft" | "BottomRight") -> (),
     UpdateNotificationPositions: (self: Library, Snap: boolean?) -> (),
     Notify: (
         self: Library,
@@ -1167,6 +1214,8 @@ export type Library = {
             Size: UDim2?,
             Icon: string?,
             IconSize: UDim2?,
+            IconCorner: boolean?,
+            IconCornerRadius: number?,
             BackgroundImage: string?,
             AutoShow: boolean?,
             Center: boolean?,
@@ -1175,7 +1224,7 @@ export type Library = {
             SearchbarSize: UDim2?,
             GlobalSearch: boolean?,
             CornerRadius: number?,
-            NotifySide: "Left" | "Right"?,
+            NotifySide: "Left" | "Right" | "TopLeft" | "TopRight" | "BottomLeft" | "BottomRight"?,
             ShowCustomCursor: boolean?,
             AlwaysOnTop: boolean?,
             Font: Font | Enum.Font?,
