@@ -238,6 +238,7 @@ local ElementParser = {}; do
         function(Index: string, Tabbox: any, TabIndex: string)
             return {
                 tabIdx = TabIndex,
+                collapsed = Tabbox.Collapsed == true,
                 poppedOut = Tabbox.PoppedOut == true,
                 popoutPos = if Tabbox.PoppedOut and Tabbox.PopOutFloat then SpecialValueParser.UDim2.Encode(Tabbox.PopOutFloat.Position) else nil,
             }
@@ -252,6 +253,10 @@ local ElementParser = {}; do
 
             local Tabbox = Tab.Tabboxes and Tab.Tabboxes[Index]
             if not Tabbox then return end
+
+            if typeof(Data.collapsed) == "boolean" and Tabbox.SetCollapsed then
+                Tabbox:SetCollapsed(Data.collapsed)
+            end
 
             --// Popout
             if Tabbox.PopOutEnabled then

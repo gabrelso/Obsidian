@@ -458,6 +458,8 @@ local Templates = {
     Tabbox = {
         Side = 1,
         Name = nil,
+        Collapsed = false,
+        DisableCollapsing = false,
         PopOut = true,
     },
     Settings = { Width = nil },
@@ -12720,6 +12722,10 @@ function Library:CreateWindow(WindowInfo)
                     HorizontalFlex = Enum.UIFlexAlignment.Fill,
                     Parent = TabboxButtons,
                 })
+                Library:MakeLine(TabboxHolder, {
+                    Position = UDim2.fromOffset(0, 34),
+                    Size = UDim2.new(1, 0, 0, 1),
+                })
             end
 
             local TotalTabs = 0
@@ -12734,6 +12740,7 @@ function Library:CreateWindow(WindowInfo)
 
                 Visible = true,
                 ActiveTab = nil,
+                Collapsed = Info.Collapsed == true and Info.DisableCollapsing ~= true,
 
                 BoxHolder = BoxHolder,
                 Holder = TabboxHolder,
@@ -12754,6 +12761,19 @@ function Library:CreateWindow(WindowInfo)
                 end
             end
 
+            function Tabbox:SetCollapsed(Collapsed: boolean)
+                if Info.DisableCollapsing == true then return end
+                Tabbox.Collapsed = Collapsed == true
+                if Tabbox.ActiveTab then
+                    Tabbox.ActiveTab:UpdateCollapsed()
+                    Tabbox.ActiveTab:Resize()
+                end
+            end
+
+            function Tabbox:ToggleCollapsed()
+                Tabbox:SetCollapsed(not Tabbox.Collapsed)
+            end
+
             function Tabbox:AddTab(Name, IconName)
                 TotalTabs = TotalTabs + 1
                 local TabIndex = TotalTabs
@@ -12768,7 +12788,7 @@ function Library:CreateWindow(WindowInfo)
 
                 local Button = New("TextButton", {
                     BackgroundColor3 = "MainColor",
-                    BackgroundTransparency = 0,
+                    BackgroundTransparency = 1,
                     Size = UDim2.fromOffset(0, 34),
                     Text = "",
                     Parent = TabboxButtons,
@@ -12822,11 +12842,18 @@ function Library:CreateWindow(WindowInfo)
                     })
                 end
 
-                local Line = Library:MakeLine(Button, {
-                    AnchorPoint = Vector2.new(0, 1),
-                    Position = UDim2.new(0, 0, 1, 1),
-                    Size = UDim2.new(1, 0, 0, 1),
+                local Indicator = New("Frame", {
+                    AnchorPoint = Vector2.new(0.5, 1),
+                    BackgroundColor3 = "AccentColor",
+                    BackgroundTransparency = 1,
+                    BorderSizePixel = 0,
+                    Position = UDim2.fromScale(0.5, 1),
+                    Size = UDim2.fromOffset(0, 2),
+                    ZIndex = Button.ZIndex + 1,
+                    Parent = Button,
                 })
+                local IndicatorTween
+                local CollapseArrowTween
 
                 local TitleHeader = New("Frame", {
                     AutomaticSize = Enum.AutomaticSize.Y,
@@ -12851,10 +12878,16 @@ function Library:CreateWindow(WindowInfo)
                     PaddingTop = UDim.new(0, 6),
                     Parent = TitleTop,
                 })
+                if Info.DisableCollapsing ~= true then
+                    New("UISizeConstraint", {
+                        MinSize = Vector2.new(0, 34),
+                        Parent = TitleTop,
+                    })
+                end
                 local TitleTextFrame = New("Frame", {
                     AutomaticSize = Enum.AutomaticSize.Y,
                     BackgroundTransparency = 1,
-                    Size = UDim2.fromScale(1, 0),
+                    Size = UDim2.new(1, Info.DisableCollapsing == true and 0 or -22, 0, 0),
                     Parent = TitleTop,
                 })
                 New("UIListLayout", { Parent = TitleTextFrame })
@@ -12879,7 +12912,17 @@ function Library:CreateWindow(WindowInfo)
                     PaddingBottom = UDim.new(0, 1),
                     Parent = TitleLabel,
                 })
-                Library:MakeLine(TitleHeader, {
+                local CollapseArrow = Library:CreateIcon(ArrowIcon, {
+                    Visible = Info.DisableCollapsing ~= true,
+                    AnchorPoint = Vector2.new(1, 0.5),
+                    BackgroundTransparency = 1,
+                    ImageColor3 = "WhiteColor",
+                    Position = UDim2.fromScale(1, 0.5),
+                    Size = UDim2.fromOffset(22, 22),
+                    Parent = TitleTop,
+                }, true)
+                CollapseArrow.Rotation = Tabbox.Collapsed and 0 or 180
+                local TitleLine = Library:MakeLine(TitleHeader, {
                     LayoutOrder = 1,
                     Size = UDim2.new(1, 0, 0, 1),
                 })
@@ -12924,12 +12967,44 @@ function Library:CreateWindow(WindowInfo)
                     DependencyBoxes = {},
                 }
 
+                local function SetIndicator(Selected: boolean)
+                    if IndicatorTween then
+                        StopTween(IndicatorTween, true)
+                    end
+                    IndicatorTween = TweenService:Create(Indicator, Library.TweenInfo, {
+                        Size = UDim2.fromOffset(Selected and 18 or 0, 2),
+                        BackgroundTransparency = Selected and 0 or 1,
+                    })
+                    if Selected then
+                        IndicatorTween.Completed:Once(function(State)
+                            if State == Enum.PlaybackState.Completed and not Tab.Destroyed and Tabbox.ActiveTab == Tab then
+                                Tabbox:RefreshPopOutPlaceholder()
+                            end
+                        end)
+                    end
+                    IndicatorTween:Play()
+                end
+
+                function Tab:UpdateCollapsed()
+                    Container.Visible = not Tabbox.Collapsed
+                    TitleLine.Visible = not Tabbox.Collapsed
+                    if CollapseArrowTween then
+                        StopTween(CollapseArrowTween, true)
+                        CollapseArrowTween = nil
+                    end
+                    local TargetRotation = Tabbox.Collapsed and 0 or 180
+                    if Library.Animations and Library.Animations.Groupbox then
+                        CollapseArrowTween = TweenService:Create(CollapseArrow, Library.GroupboxTweenInfo or Library.TweenInfo, { Rotation = TargetRotation })
+                        CollapseArrowTween:Play()
+                    else
+                        CollapseArrow.Rotation = TargetRotation
+                    end
+                end
+
                 function Tab:Show()
                     if Tabbox.ActiveTab then
                         Tabbox.ActiveTab:Hide()
                     end
-
-                    Button.BackgroundTransparency = 1
 
                     if ButtonLabel then
                         ButtonLabel.TextTransparency = 0
@@ -12938,26 +13013,22 @@ function Library:CreateWindow(WindowInfo)
                         SetIconProperties(ButtonIcon, { ImageTransparency = 0 })
                     end
 
-                    Line.Visible = false
-
-                    TitleHeader.Visible = not IsNameEmpty
-                    Container.Visible = true
-
+                    SetIndicator(true)
+                    TitleHeader.Visible = not IsNameEmpty or Info.DisableCollapsing ~= true
                     Tabbox.ActiveTab = Tab
+                    Tab:UpdateCollapsed()
                     Tab:Resize()
                     Tabbox:RefreshPopOutPlaceholder()
                 end
 
                 function Tab:Hide()
-                    Button.BackgroundTransparency = 0
-
                     if ButtonLabel then
                         ButtonLabel.TextTransparency = 0.5
                     end
                     if ButtonIcon then
                         SetIconProperties(ButtonIcon, { ImageTransparency = 0.5 })
                     end
-                    Line.Visible = true
+                    SetIndicator(false)
                     TitleHeader.Visible = false
                     Container.Visible = false
 
@@ -12969,7 +13040,7 @@ function Library:CreateWindow(WindowInfo)
                         return
                     end
 
-                    local TitleHeight = if IsNameEmpty then 0 else TitleHeader.AbsoluteSize.Y / Library.DPIScale
+                    local TitleHeight = if TitleHeader.Visible then TitleHeader.AbsoluteSize.Y / Library.DPIScale else 0
                     local ContentTop = 35 + TitleHeight
                     local ContentSize = (List.AbsoluteContentSize.Y / Library.DPIScale) + 14
                     if Tabbox.PoppedOut then
@@ -12978,7 +13049,7 @@ function Library:CreateWindow(WindowInfo)
 
                     Container.Position = UDim2.fromOffset(0, ContentTop)
                     Container.Size = UDim2.new(1, 0, 1, -ContentTop)
-                    TabboxHolder.Size = UDim2.new(1, 0, 0, ContentSize + ContentTop)
+                    TabboxHolder.Size = UDim2.new(1, 0, 0, ContentTop + (Tabbox.Collapsed and 0 or ContentSize))
                     if ParentObj.Type == "Groupbox" then
                         ParentObj:Resize()
                     end
@@ -12993,6 +13064,8 @@ function Library:CreateWindow(WindowInfo)
 
                 function Tab:Destroy()
                     Tab.Destroyed = true
+                    if IndicatorTween then StopTween(IndicatorTween, true) end
+                    if CollapseArrowTween then StopTween(CollapseArrowTween, true) end
 
                     if Tab.Connections then
                         for _, Connection in Tab.Connections do
@@ -13025,6 +13098,9 @@ function Library:CreateWindow(WindowInfo)
                     end
                 end
 
+                table.insert(Tab.Connections, CollapseArrow.MouseButton1Click:Connect(function()
+                    Tabbox:ToggleCollapsed()
+                end))
                 table.insert(Tab.Connections, TitleHeader:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
                     Tab:Resize()
                 end))
