@@ -12847,11 +12847,16 @@ function Library:CreateWindow(WindowInfo)
                     BackgroundColor3 = "AccentColor",
                     BackgroundTransparency = 1,
                     BorderSizePixel = 0,
-                    Position = UDim2.fromScale(0.5, 1),
+                    Position = UDim2.new(0.5, 0, 1, -2),
                     Size = UDim2.fromOffset(0, 2),
                     ZIndex = Button.ZIndex + 1,
                     Parent = Button,
                 })
+                local IndicatorCorner = New("UICorner", {
+                    CornerRadius = UDim.new(0, Library.CornerRadius / 2),
+                    Parent = Indicator,
+                })
+                table.insert(Library.Corners, IndicatorCorner)
                 local IndicatorTween
                 local CollapseArrowTween
 
@@ -13066,6 +13071,8 @@ function Library:CreateWindow(WindowInfo)
                     Tab.Destroyed = true
                     if IndicatorTween then StopTween(IndicatorTween, true) end
                     if CollapseArrowTween then StopTween(CollapseArrowTween, true) end
+                    local CornerIndex = table.find(Library.Corners, IndicatorCorner)
+                    if CornerIndex then table.remove(Library.Corners, CornerIndex) end
 
                     if Tab.Connections then
                         for _, Connection in Tab.Connections do
