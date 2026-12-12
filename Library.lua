@@ -6863,6 +6863,7 @@ do
                 Info.Func = Params.Func or Params.Callback or function() end
                 Info.DoubleClick = Params.DoubleClick
                 Info.Icon = Params.Icon or Params.IconName
+                Info.IconSide = if Params.IconSide == "Left" or Params.IconSide == "Right" then Params.IconSide else nil
 
                 Info.Tooltip = Params.Tooltip
                 Info.DisabledTooltip = Params.DisabledTooltip
@@ -6901,6 +6902,7 @@ do
             Func = Info.Func,
             DoubleClick = Info.DoubleClick,
             Icon = Info.Icon,
+            IconSide = Info.IconSide,
 
             Tooltip = Info.Tooltip,
             DisabledTooltip = Info.DisabledTooltip,
@@ -6948,8 +6950,10 @@ do
             if ParsedIcon then
                 Button.IconImage = if Button.IconImage then Library:ApplyIcon(Button.IconImage, ParsedIcon) else Library:CreateIcon(ParsedIcon, {
                     LayoutOrder = 0,
+                    AnchorPoint = Button.IconSide and Vector2.new(Button.IconSide == "Right" and 1 or 0, 0.5) or Vector2.zero,
+                    Position = Button.IconSide and UDim2.new(Button.IconSide == "Right" and 1 or 0, Button.IconSide == "Right" and -8 or 8, 0.5, 0) or UDim2.fromOffset(0, 0),
                     Size = UDim2.fromOffset(14, 14),
-                    Parent = Content,
+                    Parent = Button.IconSide and Button.Base or Content,
                 })
 
                 Button.IconImage.Visible = true
@@ -6987,12 +6991,13 @@ do
                 })
             )
 
+            local FixedIcon = Button.IconSide ~= nil
             local Content = New("Frame", {
                 AnchorPoint = Vector2.new(0.5, 0.5),
-                AutomaticSize = Enum.AutomaticSize.X,
+                AutomaticSize = FixedIcon and Enum.AutomaticSize.None or Enum.AutomaticSize.X,
                 BackgroundTransparency = 1,
                 Position = UDim2.fromScale(0.5, 0.5),
-                Size = UDim2.fromOffset(0, 16),
+                Size = FixedIcon and UDim2.new(1, -44, 0, 16) or UDim2.fromOffset(0, 16),
                 Parent = Base,
             })
             New("UIListLayout", {
@@ -7009,12 +7014,14 @@ do
             })
 
             Button.Content = Content
+            Button.Base = Base
             Button.Label = New("TextLabel", {
-                AutomaticSize = Enum.AutomaticSize.X,
+                AutomaticSize = FixedIcon and Enum.AutomaticSize.None or Enum.AutomaticSize.X,
                 BackgroundTransparency = 1,
                 LayoutOrder = 1,
-                Size = UDim2.fromOffset(0, 16),
+                Size = FixedIcon and UDim2.new(1, 0, 0, 16) or UDim2.fromOffset(0, 16),
                 Text = Button.Text,
+                TextTruncate = FixedIcon and Enum.TextTruncate.AtEnd or Enum.TextTruncate.None,
                 TextSize = 14,
                 TextTransparency = Button.Disabled and 0.8 or 0.4,
                 Visible = Button.Text ~= "",
@@ -7118,6 +7125,7 @@ do
                 Func = Info.Func,
                 DoubleClick = Info.DoubleClick,
                 Icon = Info.Icon,
+                IconSide = Info.IconSide,
 
                 Tooltip = Info.Tooltip,
                 DisabledTooltip = Info.DisabledTooltip,

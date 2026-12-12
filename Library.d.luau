@@ -106,6 +106,7 @@ export type DraggableImageButton = {
 
 --// Element Creation Info Types
 export type ButtonInfo = {
+    IconSide: ("Left" | "Right")?,
     Icon: (string | number)?,
     IconName: (string | number)?,
     Text: string,
@@ -381,6 +382,7 @@ export type Button = {
     Destroy: (self: Button) -> (),
     AddSettings: (self: Button, Info: SettingsInfo?) -> Settings,
     Icon: (string | number)?,
+    IconSide: ("Left" | "Right")?,
     SetIcon: (self: Button, Icon: (string | number)?) -> (),
 }
 
@@ -406,6 +408,7 @@ export type SubButton = {
     Destroy: (self: SubButton) -> (),
     AddSettings: (self: SubButton, Info: SettingsInfo?) -> Settings,
     Icon: (string | number)?,
+    IconSide: ("Left" | "Right")?,
     SetIcon: (self: SubButton, Icon: (string | number)?) -> (),
 }
 
