@@ -749,7 +749,7 @@ local function ShowDialog(
         FooterButtons = {
             Cancel = {
                 Title = "Cancel",
-                Icon = 9728118892,
+                Icon = 73319282093438,
                 IconSide = "Right",
                 Variant = "Ghost",
                 Order = 1,
@@ -760,7 +760,7 @@ local function ShowDialog(
 
             DestructiveAction = {
                 Title = DestructiveText,
-                Icon = 9728118892,
+                Icon = 73319282093438,
                 IconSide = "Right",
                 Variant = "Destructive",
                 Order = 2,
@@ -865,7 +865,7 @@ function ThemeManager:CreateThemeManager(Themesbox: any)
 
     Themesbox:AddButton({
         Text = "Set as default",
-        Icon = 9728118892,
+        Icon = 73319282093438,
         IconSide = "Right",
         Func = function()
             local ThemeName = ThemeList.Value
@@ -919,7 +919,7 @@ function ThemeManager:CreateThemeManager(Themesbox: any)
 
     Themesbox:AddButton({
         Text = "Create theme",
-        Icon = 9728118892,
+        Icon = 73319282093438,
         IconSide = "Right",
         Func = function()
             local Name = CustomThemeName.Value
@@ -977,7 +977,7 @@ function ThemeManager:CreateThemeManager(Themesbox: any)
 
     Themesbox:AddButton({
         Text = "Load theme",
-        Icon = 9728118892,
+        Icon = 73319282093438,
         IconSide = "Right",
         Func = function()
             local Name = CustomThemeList.Value
@@ -993,7 +993,7 @@ function ThemeManager:CreateThemeManager(Themesbox: any)
 
     Themesbox:AddButton({
         Text = "Overwrite theme",
-        Icon = 9728118892,
+        Icon = 73319282093438,
         IconSide = "Right",
         Func = function()
             local Name = CustomThemeList.Value
@@ -1021,7 +1021,7 @@ function ThemeManager:CreateThemeManager(Themesbox: any)
 
     Themesbox:AddButton({
         Text = "Delete theme",
-        Icon = 9728118892,
+        Icon = 73319282093438,
         IconSide = "Right",
         Func = function()
             local Name = CustomThemeList.Value
@@ -1054,11 +1054,11 @@ function ThemeManager:CreateThemeManager(Themesbox: any)
         end,
     })
 
-    Themesbox:AddButton({ Text = "Refresh list", Icon = 9728118892, IconSide = "Right", Func = RefreshList })
+    Themesbox:AddButton({ Text = "Refresh list", Icon = 73319282093438, IconSide = "Right", Func = RefreshList })
 
     Themesbox:AddButton({
         Text = "Set as default",
-        Icon = 9728118892,
+        Icon = 73319282093438,
         IconSide = "Right",
         Func = function()
             local Name = CustomThemeList.Value
@@ -1075,7 +1075,7 @@ function ThemeManager:CreateThemeManager(Themesbox: any)
 
     Themesbox:AddButton({
         Text = "Reset default",
-        Icon = 9728118892,
+        Icon = 73319282093438,
         IconSide = "Right",
         Func = function()
             ShowDialog(
@@ -1113,7 +1113,7 @@ function ThemeManager:CreateThemeManager(Themesbox: any)
 
     Themesbox:AddButton({
         Text = "Import theme",
-        Icon = 9728118892,
+        Icon = 73319282093438,
         IconSide = "Right",
         Func = function()
             local ThemeJSON = ThemeJSONInput.Value
@@ -1147,7 +1147,7 @@ function ThemeManager:CreateThemeManager(Themesbox: any)
 
     Themesbox:AddButton({
         Text = "Export current theme",
-        Icon = 9728118892,
+        Icon = 73319282093438,
         IconSide = "Right",
         Func = function()
             local EncodedData, Success, ErrorMessage = ThemeManager:SaveJSON()
