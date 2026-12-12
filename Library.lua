@@ -12722,6 +12722,11 @@ function Library:CreateWindow(WindowInfo)
                     HorizontalFlex = Enum.UIFlexAlignment.Fill,
                     Parent = TabboxButtons,
                 })
+                Library:MakeLine(TabboxHolder, {
+                    Position = UDim2.fromOffset(0, 34),
+                    Size = UDim2.new(1, 0, 0, 1),
+                    ZIndex = TabboxButtons.ZIndex + 2,
+                })
             end
 
             local TotalTabs = 0
@@ -12784,7 +12789,7 @@ function Library:CreateWindow(WindowInfo)
 
                 local Button = New("TextButton", {
                     BackgroundColor3 = "MainColor",
-                    BackgroundTransparency = 1,
+                    BackgroundTransparency = 0,
                     Size = UDim2.fromOffset(0, 34),
                     Text = "",
                     Parent = TabboxButtons,
@@ -12838,28 +12843,13 @@ function Library:CreateWindow(WindowInfo)
                     })
                 end
 
-                local Indicator = New("Frame", {
-                    AnchorPoint = Vector2.new(0.5, 1),
-                    BackgroundColor3 = "AccentColor",
-                    BackgroundTransparency = 1,
-                    BorderSizePixel = 0,
-                    Position = UDim2.new(0.5, 0, 1, -2),
-                    Size = UDim2.fromOffset(0, 2),
-                    ZIndex = Button.ZIndex + 1,
-                    Parent = Button,
-                })
-                local IndicatorCorner = New("UICorner", {
-                    CornerRadius = UDim.new(0, Library.CornerRadius / 2),
-                    Parent = Indicator,
-                })
-                table.insert(Library.Corners, IndicatorCorner)
-                local IndicatorTween
+                local SelectionTween
                 local CollapseArrowTween
 
                 local TitleHeader = New("Frame", {
                     AutomaticSize = Enum.AutomaticSize.Y,
                     BackgroundTransparency = 1,
-                    Position = UDim2.fromOffset(0, 34),
+                    Position = UDim2.fromOffset(0, 35),
                     Size = UDim2.fromScale(1, 0),
                     Visible = false,
                     Parent = TabboxHolder,
@@ -12888,7 +12878,8 @@ function Library:CreateWindow(WindowInfo)
                 local TitleTextFrame = New("Frame", {
                     AutomaticSize = Enum.AutomaticSize.Y,
                     BackgroundTransparency = 1,
-                    Size = UDim2.new(1, Info.DisableCollapsing == true and 0 or -22, 0, 0),
+                    Position = UDim2.fromOffset(Info.DisableCollapsing == true and 0 or 22, 0),
+                    Size = UDim2.new(1, Info.DisableCollapsing == true and 0 or -44, 0, 0),
                     Parent = TitleTop,
                 })
                 New("UIListLayout", { Parent = TitleTextFrame })
@@ -12906,7 +12897,7 @@ function Library:CreateWindow(WindowInfo)
                     Text = IsNameEmpty and "" or tostring(Name),
                     TextSize = 15,
                     TextWrapped = true,
-                    TextXAlignment = Enum.TextXAlignment.Left,
+                    TextXAlignment = Enum.TextXAlignment.Center,
                     Parent = TitleTextFrame,
                 })
                 New("UIPadding", {
@@ -12933,9 +12924,9 @@ function Library:CreateWindow(WindowInfo)
                     BackgroundTransparency = 1,
                     BorderSizePixel = 0,
                     CanvasSize = UDim2.fromScale(0, 0),
-                    Position = UDim2.fromOffset(0, 34),
+                    Position = UDim2.fromOffset(0, 35),
                     ScrollBarThickness = 0,
-                    Size = UDim2.new(1, 0, 1, -34),
+                    Size = UDim2.new(1, 0, 1, -35),
                     Visible = false,
                     Parent = TabboxHolder,
                 })
@@ -12968,22 +12959,21 @@ function Library:CreateWindow(WindowInfo)
                     DependencyBoxes = {},
                 }
 
-                local function SetIndicator(Selected: boolean)
-                    if IndicatorTween then
-                        StopTween(IndicatorTween, true)
+                local function SetSelected(Selected: boolean)
+                    if SelectionTween then
+                        StopTween(SelectionTween, true)
                     end
-                    IndicatorTween = TweenService:Create(Indicator, Library.TweenInfo, {
-                        Size = UDim2.fromOffset(Selected and 18 or 0, 2),
-                        BackgroundTransparency = Selected and 0 or 1,
+                    SelectionTween = TweenService:Create(Button, Library.TweenInfo, {
+                        BackgroundTransparency = Selected and 1 or 0,
                     })
                     if Selected then
-                        IndicatorTween.Completed:Once(function(State)
+                        SelectionTween.Completed:Once(function(State)
                             if State == Enum.PlaybackState.Completed and not Tab.Destroyed and Tabbox.ActiveTab == Tab then
                                 Tabbox:RefreshPopOutPlaceholder()
                             end
                         end)
                     end
-                    IndicatorTween:Play()
+                    SelectionTween:Play()
                 end
 
                 function Tab:UpdateCollapsed()
@@ -13014,7 +13004,7 @@ function Library:CreateWindow(WindowInfo)
                         SetIconProperties(ButtonIcon, { ImageTransparency = 0 })
                     end
 
-                    SetIndicator(true)
+                    SetSelected(true)
                     TitleHeader.Visible = not IsNameEmpty or Info.DisableCollapsing ~= true
                     Tabbox.ActiveTab = Tab
                     Tab:UpdateCollapsed()
@@ -13029,7 +13019,7 @@ function Library:CreateWindow(WindowInfo)
                     if ButtonIcon then
                         SetIconProperties(ButtonIcon, { ImageTransparency = 0.5 })
                     end
-                    SetIndicator(false)
+                    SetSelected(false)
                     TitleHeader.Visible = false
                     Container.Visible = false
 
@@ -13042,7 +13032,7 @@ function Library:CreateWindow(WindowInfo)
                     end
 
                     local TitleHeight = if TitleHeader.Visible then TitleHeader.AbsoluteSize.Y / Library.DPIScale else 0
-                    local ContentTop = 34 + TitleHeight
+                    local ContentTop = 35 + TitleHeight
                     local ContentSize = (List.AbsoluteContentSize.Y / Library.DPIScale) + 14
                     if Tabbox.PoppedOut then
                         ContentSize = math.min(ContentSize, GetPopOutBodyMaxHeight(Tabbox, ContentTop))
@@ -13065,10 +13055,8 @@ function Library:CreateWindow(WindowInfo)
 
                 function Tab:Destroy()
                     Tab.Destroyed = true
-                    if IndicatorTween then StopTween(IndicatorTween, true) end
+                    if SelectionTween then StopTween(SelectionTween, true) end
                     if CollapseArrowTween then StopTween(CollapseArrowTween, true) end
-                    local CornerIndex = table.find(Library.Corners, IndicatorCorner)
-                    if CornerIndex then table.remove(Library.Corners, CornerIndex) end
 
                     if Tab.Connections then
                         for _, Connection in Tab.Connections do
