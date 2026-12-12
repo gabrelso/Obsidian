@@ -12810,7 +12810,7 @@ function Library:CreateWindow(WindowInfo)
                 end
 
                 local ButtonLabel
-                if not IsNameEmpty then
+                if not IsNameEmpty and not BoxIcon then
                     ButtonLabel = New("TextLabel", {
                         AutomaticSize = Enum.AutomaticSize.X,
                         BackgroundTransparency = 1,
@@ -12825,6 +12825,62 @@ function Library:CreateWindow(WindowInfo)
                 local Line = Library:MakeLine(Button, {
                     AnchorPoint = Vector2.new(0, 1),
                     Position = UDim2.new(0, 0, 1, 1),
+                    Size = UDim2.new(1, 0, 0, 1),
+                })
+
+                local TitleHeader = New("Frame", {
+                    AutomaticSize = Enum.AutomaticSize.Y,
+                    BackgroundTransparency = 1,
+                    Position = UDim2.fromOffset(0, 35),
+                    Size = UDim2.fromScale(1, 0),
+                    Visible = false,
+                    Parent = TabboxHolder,
+                })
+                New("UIListLayout", { Parent = TitleHeader })
+
+                local TitleTop = New("Frame", {
+                    AutomaticSize = Enum.AutomaticSize.Y,
+                    BackgroundTransparency = 1,
+                    Size = UDim2.fromScale(1, 0),
+                    Parent = TitleHeader,
+                })
+                New("UIPadding", {
+                    PaddingBottom = UDim.new(0, 6),
+                    PaddingLeft = UDim.new(0, 6),
+                    PaddingRight = UDim.new(0, 6),
+                    PaddingTop = UDim.new(0, 6),
+                    Parent = TitleTop,
+                })
+                local TitleTextFrame = New("Frame", {
+                    AutomaticSize = Enum.AutomaticSize.Y,
+                    BackgroundTransparency = 1,
+                    Size = UDim2.fromScale(1, 0),
+                    Parent = TitleTop,
+                })
+                New("UIListLayout", { Parent = TitleTextFrame })
+                New("UIPadding", {
+                    PaddingBottom = UDim.new(0, 3),
+                    PaddingLeft = UDim.new(0, 6),
+                    PaddingRight = UDim.new(0, 6),
+                    PaddingTop = UDim.new(0, 3),
+                    Parent = TitleTextFrame,
+                })
+                local TitleLabel = New("TextLabel", {
+                    AutomaticSize = Enum.AutomaticSize.Y,
+                    BackgroundTransparency = 1,
+                    Size = UDim2.fromScale(1, 0),
+                    Text = IsNameEmpty and "" or tostring(Name),
+                    TextSize = 15,
+                    TextWrapped = true,
+                    TextXAlignment = Enum.TextXAlignment.Left,
+                    Parent = TitleTextFrame,
+                })
+                New("UIPadding", {
+                    PaddingBottom = UDim.new(0, 1),
+                    Parent = TitleLabel,
+                })
+                Library:MakeLine(TitleHeader, {
+                    LayoutOrder = 1,
                     Size = UDim2.new(1, 0, 0, 1),
                 })
 
@@ -12884,6 +12940,7 @@ function Library:CreateWindow(WindowInfo)
 
                     Line.Visible = false
 
+                    TitleHeader.Visible = not IsNameEmpty
                     Container.Visible = true
 
                     Tabbox.ActiveTab = Tab
@@ -12901,6 +12958,7 @@ function Library:CreateWindow(WindowInfo)
                         SetIconProperties(ButtonIcon, { ImageTransparency = 0.5 })
                     end
                     Line.Visible = true
+                    TitleHeader.Visible = false
                     Container.Visible = false
 
                     Tabbox.ActiveTab = nil
@@ -12911,12 +12969,16 @@ function Library:CreateWindow(WindowInfo)
                         return
                     end
 
+                    local TitleHeight = if IsNameEmpty then 0 else TitleHeader.AbsoluteSize.Y / Library.DPIScale
+                    local ContentTop = 35 + TitleHeight
                     local ContentSize = (List.AbsoluteContentSize.Y / Library.DPIScale) + 14
                     if Tabbox.PoppedOut then
-                        ContentSize = math.min(ContentSize, GetPopOutBodyMaxHeight(Tabbox, 35))
+                        ContentSize = math.min(ContentSize, GetPopOutBodyMaxHeight(Tabbox, ContentTop))
                     end
 
-                    TabboxHolder.Size = UDim2.new(1, 0, 0, ContentSize + 35)
+                    Container.Position = UDim2.fromOffset(0, ContentTop)
+                    Container.Size = UDim2.new(1, 0, 1, -ContentTop)
+                    TabboxHolder.Size = UDim2.new(1, 0, 0, ContentSize + ContentTop)
                     if ParentObj.Type == "Groupbox" then
                         ParentObj:Resize()
                     end
@@ -12954,10 +13016,18 @@ function Library:CreateWindow(WindowInfo)
                         Container:Destroy()
                     end
 
+                    if TitleHeader then
+                        TitleHeader:Destroy()
+                    end
+
                     if Button then
                         Button:Destroy()
                     end
                 end
+
+                table.insert(Tab.Connections, TitleHeader:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+                    Tab:Resize()
+                end))
 
                 --// Execution \\--
                 if not Tabbox.ActiveTab then
