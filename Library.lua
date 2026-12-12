@@ -12722,10 +12722,6 @@ function Library:CreateWindow(WindowInfo)
                     HorizontalFlex = Enum.UIFlexAlignment.Fill,
                     Parent = TabboxButtons,
                 })
-                Library:MakeLine(TabboxHolder, {
-                    Position = UDim2.fromOffset(0, 34),
-                    Size = UDim2.new(1, 0, 0, 1),
-                })
             end
 
             local TotalTabs = 0
@@ -12863,7 +12859,7 @@ function Library:CreateWindow(WindowInfo)
                 local TitleHeader = New("Frame", {
                     AutomaticSize = Enum.AutomaticSize.Y,
                     BackgroundTransparency = 1,
-                    Position = UDim2.fromOffset(0, 35),
+                    Position = UDim2.fromOffset(0, 34),
                     Size = UDim2.fromScale(1, 0),
                     Visible = false,
                     Parent = TabboxHolder,
@@ -12883,7 +12879,7 @@ function Library:CreateWindow(WindowInfo)
                     PaddingTop = UDim.new(0, 6),
                     Parent = TitleTop,
                 })
-                if Info.DisableCollapsing ~= true then
+                if IsNameEmpty and Info.DisableCollapsing ~= true then
                     New("UISizeConstraint", {
                         MinSize = Vector2.new(0, 34),
                         Parent = TitleTop,
@@ -12937,9 +12933,9 @@ function Library:CreateWindow(WindowInfo)
                     BackgroundTransparency = 1,
                     BorderSizePixel = 0,
                     CanvasSize = UDim2.fromScale(0, 0),
-                    Position = UDim2.fromOffset(0, 35),
+                    Position = UDim2.fromOffset(0, 34),
                     ScrollBarThickness = 0,
-                    Size = UDim2.new(1, 0, 1, -35),
+                    Size = UDim2.new(1, 0, 1, -34),
                     Visible = false,
                     Parent = TabboxHolder,
                 })
@@ -13046,7 +13042,7 @@ function Library:CreateWindow(WindowInfo)
                     end
 
                     local TitleHeight = if TitleHeader.Visible then TitleHeader.AbsoluteSize.Y / Library.DPIScale else 0
-                    local ContentTop = 35 + TitleHeight
+                    local ContentTop = 34 + TitleHeight
                     local ContentSize = (List.AbsoluteContentSize.Y / Library.DPIScale) + 14
                     if Tabbox.PoppedOut then
                         ContentSize = math.min(ContentSize, GetPopOutBodyMaxHeight(Tabbox, ContentTop))
