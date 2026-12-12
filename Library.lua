@@ -12878,8 +12878,7 @@ function Library:CreateWindow(WindowInfo)
                 local TitleTextFrame = New("Frame", {
                     AutomaticSize = Enum.AutomaticSize.Y,
                     BackgroundTransparency = 1,
-                    Position = UDim2.fromOffset(Info.DisableCollapsing == true and 0 or 22, 0),
-                    Size = UDim2.new(1, Info.DisableCollapsing == true and 0 or -44, 0, 0),
+                    Size = UDim2.new(1, Info.DisableCollapsing == true and 0 or -22, 0, 0),
                     Parent = TitleTop,
                 })
                 New("UIListLayout", { Parent = TitleTextFrame })
@@ -12897,7 +12896,7 @@ function Library:CreateWindow(WindowInfo)
                     Text = IsNameEmpty and "" or tostring(Name),
                     TextSize = 15,
                     TextWrapped = true,
-                    TextXAlignment = Enum.TextXAlignment.Center,
+                    TextXAlignment = Enum.TextXAlignment.Left,
                     Parent = TitleTextFrame,
                 })
                 New("UIPadding", {
