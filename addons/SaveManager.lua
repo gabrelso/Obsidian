@@ -797,7 +797,7 @@ local function ShowDialog(
         FooterButtons = {
             Cancel = {
                 Title = "Cancel",
-                Icon = "mouse-pointer-click",
+                Icon = 9728118892,
                 IconSide = "Right",
                 Variant = "Ghost",
                 Order = 1,
@@ -808,7 +808,7 @@ local function ShowDialog(
 
             DestructiveAction = {
                 Title = DestructiveText,
-                Icon = "mouse-pointer-click",
+                Icon = 9728118892,
                 IconSide = "Right",
                 Variant = "Destructive",
                 Order = 2,
@@ -849,7 +849,7 @@ function SaveManager:BuildConfigSection(Tab: any, IconName: string)
 
     ConfigurationBox:AddButton({
         Text = "Create config",
-        Icon = "mouse-pointer-click",
+        Icon = 9728118892,
         IconSide = "Right",
         Func = function()
             local ConfigName = ConfigNameInput.Value
@@ -914,7 +914,7 @@ function SaveManager:BuildConfigSection(Tab: any, IconName: string)
     })
 
     ConfigurationBox:AddButton({
-        Icon = "mouse-pointer-click",
+        Icon = 9728118892,
         IconSide = "Right",
         Text = "Load config",
         DoubleClick = false,
@@ -950,7 +950,7 @@ function SaveManager:BuildConfigSection(Tab: any, IconName: string)
     })
     
     ConfigurationBox:AddButton({
-        Icon = "mouse-pointer-click",
+        Icon = 9728118892,
         IconSide = "Right",
         Text = "Overwrite config",
         DoubleClick = false,
@@ -986,7 +986,7 @@ function SaveManager:BuildConfigSection(Tab: any, IconName: string)
     })
 
     ConfigurationBox:AddButton({
-        Icon = "mouse-pointer-click",
+        Icon = 9728118892,
         IconSide = "Right",
         Text = "Delete config",
         DoubleClick = false,
@@ -1022,11 +1022,11 @@ function SaveManager:BuildConfigSection(Tab: any, IconName: string)
         end
     })
 
-    ConfigurationBox:AddButton({ Text = "Refresh list", Icon = "mouse-pointer-click", IconSide = "Right", Func = RefreshList })
+    ConfigurationBox:AddButton({ Text = "Refresh list", Icon = 9728118892, IconSide = "Right", Func = RefreshList })
 
     --// Autoload Config
     ConfigurationBox:AddButton({
-        Icon = "mouse-pointer-click",
+        Icon = 9728118892,
         IconSide = "Right",
         Text = "Set as autoload",
         DoubleClick = false,
@@ -1050,7 +1050,7 @@ function SaveManager:BuildConfigSection(Tab: any, IconName: string)
     })
 
     ConfigurationBox:AddButton({
-        Icon = "mouse-pointer-click",
+        Icon = 9728118892,
         IconSide = "Right",
         Text = "Reset autoload",
         DoubleClick = false,
@@ -1091,7 +1091,7 @@ function SaveManager:BuildConfigSection(Tab: any, IconName: string)
 
     ConfigurationBox:AddButton({
         Text = "Import config",
-        Icon = "mouse-pointer-click",
+        Icon = 9728118892,
         IconSide = "Right",
         Func = function()
             local ConfigJSON = ConfigJSONInput.Value
@@ -1125,7 +1125,7 @@ function SaveManager:BuildConfigSection(Tab: any, IconName: string)
 
     ConfigurationBox:AddButton({
         Text = "Export current config",
-        Icon = "mouse-pointer-click",
+        Icon = 9728118892,
         IconSide = "Right",
         Func = function()
             local EncodedData, Success, ErrorMessage = SaveManager:SaveJSON()

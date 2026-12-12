@@ -6951,7 +6951,7 @@ do
                 Button.IconImage = if Button.IconImage then Library:ApplyIcon(Button.IconImage, ParsedIcon) else Library:CreateIcon(ParsedIcon, {
                     LayoutOrder = 0,
                     AnchorPoint = Button.IconSide and Vector2.new(Button.IconSide == "Right" and 1 or 0, 0.5) or Vector2.zero,
-                    Position = Button.IconSide and UDim2.new(Button.IconSide == "Right" and 1 or 0, Button.IconSide == "Right" and -8 or 8, 0.5, 0) or UDim2.fromOffset(0, 0),
+                    Position = Button.IconSide and UDim2.new(Button.IconSide == "Right" and 1 or 0, Button.IconSide == "Right" and -12 or 12, 0.5, 0) or UDim2.fromOffset(0, 0),
                     Size = UDim2.fromOffset(14, 14),
                     Parent = Button.IconSide and Button.Base or Content,
                 })
@@ -6997,7 +6997,7 @@ do
                 AutomaticSize = FixedIcon and Enum.AutomaticSize.None or Enum.AutomaticSize.X,
                 BackgroundTransparency = 1,
                 Position = UDim2.fromScale(0.5, 0.5),
-                Size = FixedIcon and UDim2.new(1, -44, 0, 16) or UDim2.fromOffset(0, 16),
+                Size = FixedIcon and UDim2.new(1, -52, 0, 16) or UDim2.fromOffset(0, 16),
                 Parent = Base,
             })
             New("UIListLayout", {
@@ -14383,7 +14383,7 @@ function Library:CreateWindow(WindowInfo)
             end
 
             local ParsedIcon = ButtonInfo.IconSide == "Right" and Library:GetCustomIcon(ButtonInfo.Icon) or nil
-            local IconWidth = ParsedIcon and 20 or 0
+            local IconWidth = ParsedIcon and 24 or 0
             local BtnLabel = New("TextLabel", {
                 BackgroundTransparency = 1,
                 Size = UDim2.new(1, -IconWidth, 1, 0),
@@ -14399,7 +14399,7 @@ function Library:CreateWindow(WindowInfo)
             if ParsedIcon then
                 ButtonIcon = Library:CreateIcon(ParsedIcon, {
                     AnchorPoint = Vector2.new(1, 0.5),
-                    Position = UDim2.fromScale(1, 0.5),
+                    Position = UDim2.new(1, -4, 0.5, 0),
                     Size = UDim2.fromOffset(14, 14),
                     ImageColor3 = TextColor,
                     ImageTransparency = WaitTime > 0 and 0.5 or 0,
