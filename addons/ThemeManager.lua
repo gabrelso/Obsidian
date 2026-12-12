@@ -749,6 +749,8 @@ local function ShowDialog(
         FooterButtons = {
             Cancel = {
                 Title = "Cancel",
+                Icon = "mouse-pointer-click",
+                IconSide = "Right",
                 Variant = "Ghost",
                 Order = 1,
                 Callback = function(Dialog)
@@ -758,6 +760,8 @@ local function ShowDialog(
 
             DestructiveAction = {
                 Title = DestructiveText,
+                Icon = "mouse-pointer-click",
+                IconSide = "Right",
                 Variant = "Destructive",
                 Order = 2,
                 Callback = function(Dialog)
@@ -859,13 +863,18 @@ function ThemeManager:CreateThemeManager(Themesbox: any)
         end
     })
 
-    Themesbox:AddButton("Set as default", function()
-        local ThemeName = ThemeList.Value
-        ThemeManager:SaveDefault(ThemeName)
+    Themesbox:AddButton({
+        Text = "Set as default",
+        Icon = "mouse-pointer-click",
+        IconSide = "Right",
+        Func = function()
+            local ThemeName = ThemeList.Value
+            ThemeManager:SaveDefault(ThemeName)
 
-        ThemeManager.Library:Notify(string.format("Successfully set default theme to %q", ThemeName))
-        RefreshDefaultThemeLabel()
-    end)
+            ThemeManager.Library:Notify(string.format("Successfully set default theme to %q", ThemeName))
+            RefreshDefaultThemeLabel()
+        end,
+    })
 
     Themesbox:AddDivider()
 
@@ -908,33 +917,38 @@ function ThemeManager:CreateThemeManager(Themesbox: any)
         )
     end
 
-    Themesbox:AddButton("Create theme", function()
-        local Name = CustomThemeName.Value
-        if IsStringEmpty(Name) then
-            ThemeManager.Library:Notify("Theme name cannot be empty.")
-            return
-        end
-
-        if string.lower(Name) == "default" then
-            ThemeManager.Library:Notify("Invalid theme name provided.")
-            return
-        end
-
-        ShowDialog(
-            function(): boolean
-                return ThemeManager:GetCustomTheme(Name) ~= nil
-            end,
-
-            "ThemeManager_CreateTheme",
-            "Theme already exists",
-            string.format("A custom theme named %q already exists. Overwriting it will replace it with your current colors.", Name),
-
-            "Overwrite",
-            function()
-                SaveThemeWithContrastCheck(Name, "Successfully created theme %q", RefreshList)
+    Themesbox:AddButton({
+        Text = "Create theme",
+        Icon = "mouse-pointer-click",
+        IconSide = "Right",
+        Func = function()
+            local Name = CustomThemeName.Value
+            if IsStringEmpty(Name) then
+                ThemeManager.Library:Notify("Theme name cannot be empty.")
+                return
             end
-        )
-    end)
+
+            if string.lower(Name) == "default" then
+                ThemeManager.Library:Notify("Invalid theme name provided.")
+                return
+            end
+
+            ShowDialog(
+                function(): boolean
+                    return ThemeManager:GetCustomTheme(Name) ~= nil
+                end,
+
+                "ThemeManager_CreateTheme",
+                "Theme already exists",
+                string.format("A custom theme named %q already exists. Overwriting it will replace it with your current colors.", Name),
+
+                "Overwrite",
+                function()
+                    SaveThemeWithContrastCheck(Name, "Successfully created theme %q", RefreshList)
+                end
+            )
+        end,
+    })
 
     Themesbox:AddDivider()
 
@@ -961,107 +975,132 @@ function ThemeManager:CreateThemeManager(Themesbox: any)
         end
     })
 
-    Themesbox:AddButton("Load theme", function()
-        local Name = CustomThemeList.Value
-        if IsStringEmpty(Name) then
-            ThemeManager.Library:Notify("Please select a theme first.")
-            return
-        end
-
-        ThemeManager:ApplyTheme(Name)
-        ThemeManager.Library:Notify(string.format("Successfully loaded theme %q", Name))
-    end)
-
-    Themesbox:AddButton("Overwrite theme", function()
-        local Name = CustomThemeList.Value
-        if IsStringEmpty(Name) then
-            ThemeManager.Library:Notify("Please select a theme first.")
-            return
-        end
-
-        ShowDialog(
-            function(): boolean
-                return true
-            end,
-
-            "ThemeManager_OverwriteTheme",
-            "Overwrite theme",
-            string.format("Are you sure you want to overwrite %q with your current colors? This cannot be undone.", Name),
-
-            "Overwrite",
-            function()
-                SaveThemeWithContrastCheck(Name, "Successfully overwrote theme %q")
+    Themesbox:AddButton({
+        Text = "Load theme",
+        Icon = "mouse-pointer-click",
+        IconSide = "Right",
+        Func = function()
+            local Name = CustomThemeList.Value
+            if IsStringEmpty(Name) then
+                ThemeManager.Library:Notify("Please select a theme first.")
+                return
             end
-        )
-    end)
 
-    Themesbox:AddButton("Delete theme", function()
-        local Name = CustomThemeList.Value
-        if IsStringEmpty(Name) then
-            ThemeManager.Library:Notify("Please select a theme first.")
-            return
-        end
+            ThemeManager:ApplyTheme(Name)
+            ThemeManager.Library:Notify(string.format("Successfully loaded theme %q", Name))
+        end,
+    })
 
-        ShowDialog(
-            function(): boolean
-                return true
-            end,
+    Themesbox:AddButton({
+        Text = "Overwrite theme",
+        Icon = "mouse-pointer-click",
+        IconSide = "Right",
+        Func = function()
+            local Name = CustomThemeList.Value
+            if IsStringEmpty(Name) then
+                ThemeManager.Library:Notify("Please select a theme first.")
+                return
+            end
 
-            "ThemeManager_DeleteTheme",
-            "Delete theme",
-            string.format("Are you sure you want to delete %q? This cannot be undone.", Name),
-            
-            "Delete",
-            function()
-                local Success, ErrorMessage = ThemeManager:Delete(Name)
-                if not Success then
-                    ThemeManager.Library:Notify(string.format("Failed to delete theme: %s", ErrorMessage))
-                    return
+            ShowDialog(
+                function(): boolean
+                    return true
+                end,
+
+                "ThemeManager_OverwriteTheme",
+                "Overwrite theme",
+                string.format("Are you sure you want to overwrite %q with your current colors? This cannot be undone.", Name),
+
+                "Overwrite",
+                function()
+                    SaveThemeWithContrastCheck(Name, "Successfully overwrote theme %q")
                 end
+            )
+        end,
+    })
 
-                ThemeManager.Library:Notify(string.format("Successfully deleted theme %q", Name))
-                RefreshDefaultThemeLabel()
+    Themesbox:AddButton({
+        Text = "Delete theme",
+        Icon = "mouse-pointer-click",
+        IconSide = "Right",
+        Func = function()
+            local Name = CustomThemeList.Value
+            if IsStringEmpty(Name) then
+                ThemeManager.Library:Notify("Please select a theme first.")
+                return
             end
-        )
-    end)
 
-    Themesbox:AddButton("Refresh list", RefreshList)
+            ShowDialog(
+                function(): boolean
+                    return true
+                end,
 
-    Themesbox:AddButton("Set as default", function()
-        local Name = CustomThemeList.Value
-        if IsStringEmpty(Name) then
-            ThemeManager.Library:Notify("Please select a theme first.")
-            return
-        end
+                "ThemeManager_DeleteTheme",
+                "Delete theme",
+                string.format("Are you sure you want to delete %q? This cannot be undone.", Name),
 
-        ThemeManager:SaveDefault(Name)
-        ThemeManager.Library:Notify(string.format("Successfully set default theme to %q", Name))
-        RefreshDefaultThemeLabel()
-    end)
+                "Delete",
+                function()
+                    local Success, ErrorMessage = ThemeManager:Delete(Name)
+                    if not Success then
+                        ThemeManager.Library:Notify(string.format("Failed to delete theme: %s", ErrorMessage))
+                        return
+                    end
 
-    Themesbox:AddButton("Reset default", function()
-        ShowDialog(
-            function(): boolean
-                return true
-            end,
-
-            "ThemeManager_ResetDefault",
-            "Reset default theme",
-            "Are you sure you want to clear the default theme? The library will revert to its built-in default on next load.",
-            
-            "Reset",
-            function()
-                local Success, ErrorMessage = ThemeManager:DeleteDefaultTheme()
-                if not Success then
-                    ThemeManager.Library:Notify(string.format("Failed to reset default theme: %s", ErrorMessage))
-                    return
+                    ThemeManager.Library:Notify(string.format("Successfully deleted theme %q", Name))
+                    RefreshDefaultThemeLabel()
                 end
+            )
+        end,
+    })
 
-                ThemeManager.Library:Notify("Successfully reset default theme.")
-                RefreshDefaultThemeLabel()
+    Themesbox:AddButton({ Text = "Refresh list", Icon = "mouse-pointer-click", IconSide = "Right", Func = RefreshList })
+
+    Themesbox:AddButton({
+        Text = "Set as default",
+        Icon = "mouse-pointer-click",
+        IconSide = "Right",
+        Func = function()
+            local Name = CustomThemeList.Value
+            if IsStringEmpty(Name) then
+                ThemeManager.Library:Notify("Please select a theme first.")
+                return
             end
-        )
-    end)
+
+            ThemeManager:SaveDefault(Name)
+            ThemeManager.Library:Notify(string.format("Successfully set default theme to %q", Name))
+            RefreshDefaultThemeLabel()
+        end,
+    })
+
+    Themesbox:AddButton({
+        Text = "Reset default",
+        Icon = "mouse-pointer-click",
+        IconSide = "Right",
+        Func = function()
+            ShowDialog(
+                function(): boolean
+                    return true
+                end,
+
+                "ThemeManager_ResetDefault",
+                "Reset default theme",
+                "Are you sure you want to clear the default theme? The library will revert to its built-in default on next load.",
+
+                "Reset",
+                function()
+                    local Success, ErrorMessage = ThemeManager:DeleteDefaultTheme()
+                    if not Success then
+                        ThemeManager.Library:Notify(string.format("Failed to reset default theme: %s", ErrorMessage))
+                        return
+                    end
+
+                    ThemeManager.Library:Notify("Successfully reset default theme.")
+                    RefreshDefaultThemeLabel()
+                end
+            )
+        end,
+    })
 
     DefaultThemeLabel = Themesbox:AddLabel("Current default theme: ...", true);
 
@@ -1072,48 +1111,58 @@ function ThemeManager:CreateThemeManager(Themesbox: any)
         Text = "Theme JSON"
     })
 
-    Themesbox:AddButton("Import theme", function()
-        local ThemeJSON = ThemeJSONInput.Value
-        if IsStringEmpty(ThemeJSON) then
-            ThemeManager.Library:Notify("Theme JSON cannot be empty")
-            return
-        end
-
-        ShowDialog(
-            function(): boolean
-                return true
-            end,
-
-            "ThemeManager_ImportTheme",
-            "Import theme",
-            "Are you sure you want to import this theme? Your current colors will be overwritten.",
-
-            "Import",
-            function()
-                local Success, ErrorMessage = ThemeManager:LoadJSON(ThemeJSON)
-                if not Success then
-                    ThemeManager.Library:Notify(string.format("Failed to import theme: %s", ErrorMessage))
-                    return
-                end
-
-                ThemeManager.Library:Notify("Successfully imported theme")
+    Themesbox:AddButton({
+        Text = "Import theme",
+        Icon = "mouse-pointer-click",
+        IconSide = "Right",
+        Func = function()
+            local ThemeJSON = ThemeJSONInput.Value
+            if IsStringEmpty(ThemeJSON) then
+                ThemeManager.Library:Notify("Theme JSON cannot be empty")
+                return
             end
-        )
-    end)
 
-    Themesbox:AddButton("Export current theme", function()
-        local EncodedData, Success, ErrorMessage = ThemeManager:SaveJSON()
-        if not Success then
-            ThemeManager.Library:Notify(ErrorMessage)
-            return
-        end
+            ShowDialog(
+                function(): boolean
+                    return true
+                end,
 
-        ThemeJSONInput:SetValue(EncodedData)
-        if setclipboard then
-            setclipboard(EncodedData)
-            ThemeManager.Library:Notify("Copied theme to your clipboard")
-        end
-    end)
+                "ThemeManager_ImportTheme",
+                "Import theme",
+                "Are you sure you want to import this theme? Your current colors will be overwritten.",
+
+                "Import",
+                function()
+                    local Success, ErrorMessage = ThemeManager:LoadJSON(ThemeJSON)
+                    if not Success then
+                        ThemeManager.Library:Notify(string.format("Failed to import theme: %s", ErrorMessage))
+                        return
+                    end
+
+                    ThemeManager.Library:Notify("Successfully imported theme")
+                end
+            )
+        end,
+    })
+
+    Themesbox:AddButton({
+        Text = "Export current theme",
+        Icon = "mouse-pointer-click",
+        IconSide = "Right",
+        Func = function()
+            local EncodedData, Success, ErrorMessage = ThemeManager:SaveJSON()
+            if not Success then
+                ThemeManager.Library:Notify(ErrorMessage)
+                return
+            end
+
+            ThemeJSONInput:SetValue(EncodedData)
+            if setclipboard then
+                setclipboard(EncodedData)
+                ThemeManager.Library:Notify("Copied theme to your clipboard")
+            end
+        end,
+    })
 
     --// Set Variables
     CustomThemeList, CustomThemeName, ThemeList, FontFace, BackgroundImage, ThemeJSONInput =

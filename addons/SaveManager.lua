@@ -797,6 +797,8 @@ local function ShowDialog(
         FooterButtons = {
             Cancel = {
                 Title = "Cancel",
+                Icon = "mouse-pointer-click",
+                IconSide = "Right",
                 Variant = "Ghost",
                 Order = 1,
                 Callback = function(Dialog)
@@ -806,6 +808,8 @@ local function ShowDialog(
 
             DestructiveAction = {
                 Title = DestructiveText,
+                Icon = "mouse-pointer-click",
+                IconSide = "Right",
                 Variant = "Destructive",
                 Order = 2,
                 Callback = function(Dialog)
@@ -843,40 +847,45 @@ function SaveManager:BuildConfigSection(Tab: any, IconName: string)
         Text = "Config name"
     })
 
-    ConfigurationBox:AddButton("Create config", function()
-        local ConfigName = ConfigNameInput.Value
-        if IsStringEmpty(ConfigName) then
-            SaveManager.Library:Notify("Configuration name cannot be empty.")
-            return
-        end
-
-        if string.lower(ConfigName) == "autoload" then
-            SaveManager.Library:Notify("Invalid config name provided.")
-            return
-        end
-        
-        ShowDialog(
-            function(): boolean
-                return DoesConfigExist(ConfigName)
-            end,
-
-            "SaveManager_CreateConfig",
-            "Config already exists",
-            string.format("A config named %q already exists. Overwriting will replace it with your current settings.", ConfigName),
-
-            "Overwrite",
-            function()
-                local Success, ErrorMessage = SaveManager:Save(ConfigName)
-                if not Success then
-                    SaveManager.Library:Notify(string.format("Failed to create config %q: %s", ConfigName, ErrorMessage))
-                    return
-                end
-
-                SaveManager.Library:Notify(string.format("Successfully created config %q", ConfigName))
-                RefreshList()
+    ConfigurationBox:AddButton({
+        Text = "Create config",
+        Icon = "mouse-pointer-click",
+        IconSide = "Right",
+        Func = function()
+            local ConfigName = ConfigNameInput.Value
+            if IsStringEmpty(ConfigName) then
+                SaveManager.Library:Notify("Configuration name cannot be empty.")
+                return
             end
-        )
-    end)
+
+            if string.lower(ConfigName) == "autoload" then
+                SaveManager.Library:Notify("Invalid config name provided.")
+                return
+            end
+
+            ShowDialog(
+                function(): boolean
+                    return DoesConfigExist(ConfigName)
+                end,
+
+                "SaveManager_CreateConfig",
+                "Config already exists",
+                string.format("A config named %q already exists. Overwriting will replace it with your current settings.", ConfigName),
+
+                "Overwrite",
+                function()
+                    local Success, ErrorMessage = SaveManager:Save(ConfigName)
+                    if not Success then
+                        SaveManager.Library:Notify(string.format("Failed to create config %q: %s", ConfigName, ErrorMessage))
+                        return
+                    end
+
+                    SaveManager.Library:Notify(string.format("Successfully created config %q", ConfigName))
+                    RefreshList()
+                end
+            )
+        end,
+    })
 
     ConfigurationBox:AddDivider()
 
@@ -905,6 +914,8 @@ function SaveManager:BuildConfigSection(Tab: any, IconName: string)
     })
 
     ConfigurationBox:AddButton({
+        Icon = "mouse-pointer-click",
+        IconSide = "Right",
         Text = "Load config",
         DoubleClick = false,
 
@@ -939,6 +950,8 @@ function SaveManager:BuildConfigSection(Tab: any, IconName: string)
     })
     
     ConfigurationBox:AddButton({
+        Icon = "mouse-pointer-click",
+        IconSide = "Right",
         Text = "Overwrite config",
         DoubleClick = false,
 
@@ -973,6 +986,8 @@ function SaveManager:BuildConfigSection(Tab: any, IconName: string)
     })
 
     ConfigurationBox:AddButton({
+        Icon = "mouse-pointer-click",
+        IconSide = "Right",
         Text = "Delete config",
         DoubleClick = false,
 
@@ -1007,10 +1022,12 @@ function SaveManager:BuildConfigSection(Tab: any, IconName: string)
         end
     })
 
-    ConfigurationBox:AddButton("Refresh list", RefreshList)
+    ConfigurationBox:AddButton({ Text = "Refresh list", Icon = "mouse-pointer-click", IconSide = "Right", Func = RefreshList })
 
     --// Autoload Config
     ConfigurationBox:AddButton({
+        Icon = "mouse-pointer-click",
+        IconSide = "Right",
         Text = "Set as autoload",
         DoubleClick = false,
 
@@ -1033,6 +1050,8 @@ function SaveManager:BuildConfigSection(Tab: any, IconName: string)
     })
 
     ConfigurationBox:AddButton({
+        Icon = "mouse-pointer-click",
+        IconSide = "Right",
         Text = "Reset autoload",
         DoubleClick = false,
 
@@ -1070,48 +1089,58 @@ function SaveManager:BuildConfigSection(Tab: any, IconName: string)
         Text = "Config JSON"
     })
 
-    ConfigurationBox:AddButton("Import config", function()
-        local ConfigJSON = ConfigJSONInput.Value
-        if IsStringEmpty(ConfigJSON) then
-            SaveManager.Library:Notify("Configuration JSON cannot be empty")
-            return
-        end
-
-        ShowDialog(
-            function(): boolean
-                return true --// Always show
-            end,
-
-            "SaveManager_ImportConfig",
-            "Import config",
-            "Are you sure you want to import this configuration? Your current settings will be overwritten.",
-
-            "Import",
-            function()
-                local Success, ErrorMessage = SaveManager:LoadJSON(ConfigJSON)
-                if not Success then
-                    SaveManager.Library:Notify(string.format("Failed to import config: %s", ErrorMessage))
-                    return
-                end
-
-                SaveManager.Library:Notify("Successfully imported config")
+    ConfigurationBox:AddButton({
+        Text = "Import config",
+        Icon = "mouse-pointer-click",
+        IconSide = "Right",
+        Func = function()
+            local ConfigJSON = ConfigJSONInput.Value
+            if IsStringEmpty(ConfigJSON) then
+                SaveManager.Library:Notify("Configuration JSON cannot be empty")
+                return
             end
-        )
-    end)
 
-    ConfigurationBox:AddButton("Export current config", function()
-        local EncodedData, Success, ErrorMessage = SaveManager:SaveJSON()
-        if not Success  then
-            SaveManager.Library:Notify(ErrorMessage)
-            return
-        end
+            ShowDialog(
+                function(): boolean
+                    return true --// Always show
+                end,
 
-        ConfigJSONInput:SetValue(EncodedData)
-        if setclipboard then
-            setclipboard(EncodedData)
-            SaveManager.Library:Notify("Copied config to your clipboard")
-        end
-    end)
+                "SaveManager_ImportConfig",
+                "Import config",
+                "Are you sure you want to import this configuration? Your current settings will be overwritten.",
+
+                "Import",
+                function()
+                    local Success, ErrorMessage = SaveManager:LoadJSON(ConfigJSON)
+                    if not Success then
+                        SaveManager.Library:Notify(string.format("Failed to import config: %s", ErrorMessage))
+                        return
+                    end
+
+                    SaveManager.Library:Notify("Successfully imported config")
+                end
+            )
+        end,
+    })
+
+    ConfigurationBox:AddButton({
+        Text = "Export current config",
+        Icon = "mouse-pointer-click",
+        IconSide = "Right",
+        Func = function()
+            local EncodedData, Success, ErrorMessage = SaveManager:SaveJSON()
+            if not Success  then
+                SaveManager.Library:Notify(ErrorMessage)
+                return
+            end
+
+            ConfigJSONInput:SetValue(EncodedData)
+            if setclipboard then
+                setclipboard(EncodedData)
+                SaveManager.Library:Notify("Copied config to your clipboard")
+            end
+        end,
+    })
 
     --// Set variables
     ConfigNameInput, ConfigList, ConfigJSONInput =

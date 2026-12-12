@@ -915,6 +915,8 @@ export type Loading = {
 }
 
 export type DialogButtonInfo = {
+    Icon: (string | number)?,
+    IconSide: "Right"?,
     Title: string,
     Variant: "Primary" | "Secondary" | "Destructive" | "Ghost"?,
     WaitTime: number?,

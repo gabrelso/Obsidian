@@ -14382,9 +14382,11 @@ function Library:CreateWindow(WindowInfo)
                 TextColor = Color3.new(1, 1, 1)
             end
 
+            local ParsedIcon = ButtonInfo.IconSide == "Right" and Library:GetCustomIcon(ButtonInfo.Icon) or nil
+            local IconWidth = ParsedIcon and 20 or 0
             local BtnLabel = New("TextLabel", {
                 BackgroundTransparency = 1,
-                Size = UDim2.fromScale(1, 1),
+                Size = UDim2.new(1, -IconWidth, 1, 0),
                 Text = ButtonInfo.Title or ButtonIdx,
                 TextColor3 = TextColor,
                 TextTransparency = WaitTime > 0 and 0.5 or 0,
@@ -14393,9 +14395,22 @@ function Library:CreateWindow(WindowInfo)
                 Parent = TextBtn,
             })
 
+            local ButtonIcon
+            if ParsedIcon then
+                ButtonIcon = Library:CreateIcon(ParsedIcon, {
+                    AnchorPoint = Vector2.new(1, 0.5),
+                    Position = UDim2.fromScale(1, 0.5),
+                    Size = UDim2.fromOffset(14, 14),
+                    ImageColor3 = TextColor,
+                    ImageTransparency = WaitTime > 0 and 0.5 or 0,
+                    ZIndex = 2,
+                    Parent = TextBtn,
+                })
+            end
+
             local LabelX, _ = Library:GetTextBounds(BtnLabel.Text, Library.Scheme.Font, 14, 250)
-            ButtonContainer.Size = UDim2.fromOffset(LabelX + 30, 26)
-            TextBtn.Size = UDim2.fromOffset(LabelX + 30, 26)
+            ButtonContainer.Size = UDim2.fromOffset(LabelX + 30 + IconWidth, 26)
+            TextBtn.Size = UDim2.fromOffset(LabelX + 30 + IconWidth, 26)
 
             local ProgressBar
             if WaitTime > 0 then
@@ -14428,6 +14443,9 @@ function Library:CreateWindow(WindowInfo)
                     else
                         TweenService:Create(TextBtn, Library.TweenInfo, { BackgroundTransparency = 0 }):Play()
                         TweenService:Create(BtnLabel, Library.TweenInfo, { TextTransparency = 0 }):Play()
+                    end
+                    if ButtonIcon then
+                        TweenIcon(ButtonIcon, { ImageTransparency = Disabled and 0.5 or 0 })
                     end
                 end
             }
